@@ -37,6 +37,10 @@ def show_plan(r):
     section("✅", "Recommended allocation")
     show = r["table"][["Crop", "Allocation (ha)", "Share of land (%)", "Reference yield (t/ha)", "Est. production (t)", "Years of data"]]
     st.dataframe(show.round(2), hide_index=True, use_container_width=True)
+    zero = [c for c, a_ in zip(r["table"]["Crop"], r["table"]["Allocation (ha)"]) if a_ <= 1e-9]
+    if zero:
+        st.info(f"{', '.join(zero)} received 0 ha because the minimum was 0 and the optimiser preferred higher-scoring crops "
+                "(or the crop was blocked). Raise its minimum (ha) in the table above to keep it in the plan.")
     st.caption(f"Reference yield = median valid district yield {s['years']} (historical, not a forecast). "
                "Estimated production = allocated hectares × reference yield.")
     st.download_button("Download plan (CSV)", r["table"].round(3).to_csv(index=False), file_name="crop_plan.csv", mime="text/csv")
@@ -110,8 +114,12 @@ def render():
     section("3", "Crops and limits")
     crops = st.multiselect("Preferred crops", list(cand["Crop"]), default=list(cand["Crop"][:4]),
                            help="Only crops with ≥ 3 valid historical yield records in the chosen period are offered.")
-    limits = pd.DataFrame({"Crop": crops, "Min (ha)": [0.0] * len(crops), "Max (ha)": [round(land_ha, 2)] * len(crops)})
+       n_c = len(crops)                       # sensible defaults: every crop gets 5% to 60% of the land (one crop: all land)
+    max_share = 1.0 if n_c <= 1 else (0.7 if n_c == 2 else 0.6)
+    limits = pd.DataFrame({"Crop": crops, "Min (ha)": [round(0.05 * land_ha, 2) if n_c > 1 else 0.0] * n_c,
+                           "Max (ha)": [round(max_share * land_ha, 2)] * n_c})
     st.markdown("**Minimum / maximum allocation per crop (hectares)**")
+    st.caption("Defaults: each crop gets at least 5% and at most 60% of your land. Edit freely; a crop with minimum 0 may end up with 0 ha.")
     edited = st.data_editor(limits, hide_index=True, disabled=["Crop"], use_container_width=True,
                             key=f"limits_{district}_{season}_{'-'.join(crops)}_{round(land_ha, 2)}")
     with st.expander("More constraints and settings"):

@@ -1,0 +1,7 @@
+,mean_est_production_t,mean_heldout_production_t,mean_performance_index,mean_yield_stability_index,mean_fitness_balanced_stability,heldout_vs_equal_pct,heldout_vs_histshare_pct,est_vs_histshare_pct,feasible_pct,mean_land_used_pct
+Equal split,821.8724,1110.842,0.9821,0.9219,0.637,0.0,90.0356,81.5582,100.0,100.0
+Historical-share,553.1568,667.0484,0.9439,0.9082,0.584,-35.0867,0.0,0.0,100.0,96.6852
+CSP only (best of 80 random feasible),1563.335,1982.1695,1.0253,0.9391,0.7798,78.7001,244.0127,245.2953,100.0,99.9722
+GA (balanced + stability),1643.2452,2085.502,1.0247,0.9401,0.7942,88.3628,262.4386,264.0442,100.0,100.0
+GA (production + stability),1654.1821,2105.6598,1.0076,0.9413,0.7906,89.8723,265.8772,266.7699,100.0,100.0
+GA (performance + stability),808.5187,1031.5931,1.118,0.9365,0.6872,-7.6774,75.4783,74.4456,100.0,100.0

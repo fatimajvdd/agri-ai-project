@@ -42,7 +42,7 @@ class GeneticAlgorithm:
         csp = AllocationCSP(self.p)
         pop = []
         for _ in range(self.pop_size):
-            sol = csp.solve(rng=rng, randomise=True)
+            sol = csp.random_feasible(rng=rng)
             if sol is None:
                 raise InfeasibleError("CSP found no feasible allocation to seed the GA.")
             pop.append([sol[c] for c in self.p.crops])

@@ -27,7 +27,8 @@ def load_all(data_dir=None) -> dict:
     kb = pp.clean_kb(raw_kb, districts)
     return {
         "table": table,                                   # district x year x crop
-        "soil": pp.soil_district_year(soil_clean),        # district x year
+        "soil": pp.soil_district_year(soil_clean),        # district x year (default planner context)
+        "soil_tehsil": soil_clean,                       # tehsil x year (optional farmer context)
         "kb": kb,
         "belts": pp.kb_crop_belts(kb, set(table["Crop"])),
         "districts": districts,

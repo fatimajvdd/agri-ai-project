@@ -1,0 +1,14 @@
+{
+  "n_supported": 28,
+  "n_browse": 4,
+  "n_unsupported": 10,
+  "top1_accuracy_pct": 100.0,
+  "top3_accuracy_pct": 100.0,
+  "rule_activation_accuracy_pct": 100.0,
+  "supported_coverage_pct": 100.0,
+  "browse_mean_recall_pct": 100.0,
+  "browse_complete_pct": 100.0,
+  "unsupported_rejection_pct": 80.0,
+  "n_hard": 10,
+  "hard_top3_pct": 70.0
+}

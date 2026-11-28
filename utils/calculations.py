@@ -60,28 +60,76 @@ def historical_area_shares(table, district, crops, start, end) -> pd.Series:
     return shares / shares.sum() if shares.sum() > 0 else pd.Series(1.0 / len(crops), index=crops)
 
 
-def make_fitness(yields, index, step_ha, land_ha, alpha):
-    """Fitness of an allocation x (integer land units per crop), in [0, 1].
+def yield_stability_scores(table, district, crops, start, end, min_years=3):
+    """Return historical yield CV and a relative stability score for each crop.
 
-        production  P(x) = sum_i  x_i * step * y_i                       [tonnes]
-        perf. index I(x) = sum_i (x_i*step / L) * (y_i / y_i^Punjab)     [dimensionless]
-        fitness     F(x) = alpha * P / P_max + (1 - alpha) * I / I_max
-
-    P_max = L * max(y_i) and I_max = max(index_i) are upper bounds that make the two
-    terms comparable (tonnes of sugarcane vs tonnes of cotton are not otherwise comparable).
+    CV = sample standard deviation / mean across valid district-year yields.
+    The score is 1/(1+CV), scaled to [0, 1] across the selected crops. This is
+    historical yield consistency, NOT a forecast or a measure of climate risk.
     """
-    y = list(yields)
-    idx = list(index)
-    p_max = land_ha * max(y) if max(y) > 0 else 1.0
-    i_max = max(idx) if max(idx) > 0 else 1.0
+    sub = valid_rows(table, district, crops, start, end)
+    rows = {}
+    for crop in crops:
+        values = pd.to_numeric(sub.loc[sub["Crop"] == crop, "Yield_t_ha"], errors="coerce").dropna()
+        if len(values) >= min_years and values.mean() > 0:
+            cv = float(values.std(ddof=1) / values.mean())
+            rows[crop] = {"yield_cv": cv, "stability_raw": 1.0 / (1.0 + max(cv, 0.0)),
+                          "stability_years": int(len(values))}
+        else:
+            rows[crop] = {"yield_cv": float("nan"), "stability_raw": 0.5,
+                          "stability_years": int(len(values))}
+    max_raw = max((v["stability_raw"] for v in rows.values()), default=1.0) or 1.0
+    for v in rows.values():
+        v["stability_score"] = v["stability_raw"] / max_raw
+    return rows
+
+
+def make_fitness(yields, index, step_ha, land_ha, alpha, stability_scores=None,
+                 stability_weight=0.0, profit_margins=None, profit_weight=0.0):
+    """Build a transparent weighted multi-objective fitness in [0, 1].
+
+    The legacy production/performance balance is retained. Optional objectives
+    reward lower historical yield variability and higher farmer-entered net
+    margin. All objectives are converted to comparable dimensionless scores.
+    """
+    y, idx = list(yields), list(index)
+    stability = list(stability_scores) if stability_scores is not None else [0.5] * len(y)
+    margins = list(profit_margins) if profit_margins is not None else None
+    if len(stability) != len(y) or (margins is not None and len(margins) != len(y)):
+        raise ValueError("Every selected crop must have one stability score and, when supplied, one profit margin.")
+    if not 0 <= stability_weight <= 1 or not 0 <= profit_weight <= 1 or stability_weight + profit_weight > 1:
+        raise ValueError("Stability and profit weights must be non-negative and add up to no more than 1.")
+    if profit_weight > 0 and margins is None:
+        raise ValueError("Profit optimisation requires a price and cost estimate for every selected crop.")
+
+    p_max = land_ha * max(y) if y and max(y) > 0 else 1.0
+    i_max = max(idx) if idx and max(idx) > 0 else 1.0
+    remaining_weight = 1.0 - stability_weight - profit_weight
+    production_weight = alpha * remaining_weight
+    performance_weight = (1.0 - alpha) * remaining_weight
+    if margins is not None:
+        lo_margin, hi_margin = min(margins), max(margins)
+        span = hi_margin - lo_margin
+        profit_scores = [(m - lo_margin) / span if span > 1e-12 else 0.5 for m in margins]
+    else:
+        profit_scores = [0.5] * len(y)
 
     def estimate(x):
-        prod = sum(xi * step_ha * yi for xi, yi in zip(x, y))
-        perf = sum((xi * step_ha / land_ha) * ii for xi, ii in zip(x, idx))
+        areas = [xi * step_ha for xi in x]
+        prod = sum(a * yi for a, yi in zip(areas, y))
+        perf = sum((a / land_ha) * ii for a, ii in zip(areas, idx))
+        stability_index = sum((a / land_ha) * si for a, si in zip(areas, stability))
+        net_margin_total = sum(a * m for a, m in zip(areas, margins)) if margins is not None else float("nan")
+        profit_index = sum((a / land_ha) * score for a, score in zip(areas, profit_scores))
+        score = (production_weight * prod / p_max + performance_weight * perf / i_max
+                 + stability_weight * stability_index + profit_weight * profit_index)
         return {"production_t": prod, "performance_index": perf,
-                "fitness": alpha * prod / p_max + (1 - alpha) * perf / i_max}
+                "stability_index": stability_index, "profit_index": profit_index,
+                "net_margin_total": net_margin_total, "fitness": score}
 
     def fitness(x):
         return estimate(x)["fitness"]
     fitness.estimate = estimate
+    fitness.weights = {"production": production_weight, "performance": performance_weight,
+                       "stability": stability_weight, "profit": profit_weight}
     return fitness

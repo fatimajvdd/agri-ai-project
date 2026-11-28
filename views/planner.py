@@ -114,7 +114,7 @@ def render():
     section("3", "Crops and limits")
     crops = st.multiselect("Preferred crops", list(cand["Crop"]), default=list(cand["Crop"][:4]),
                            help="Only crops with ≥ 3 valid historical yield records in the chosen period are offered.")
-       n_c = len(crops)                       # sensible defaults: every crop gets 5% to 60% of the land (one crop: all land)
+    n_c = len(crops)                       # sensible defaults: every crop gets 5% to 60% of the land (one crop: all land)
     max_share = 1.0 if n_c <= 1 else (0.7 if n_c == 2 else 0.6)
     limits = pd.DataFrame({"Crop": crops, "Min (ha)": [round(0.05 * land_ha, 2) if n_c > 1 else 0.0] * n_c,
                            "Max (ha)": [round(max_share * land_ha, 2)] * n_c})

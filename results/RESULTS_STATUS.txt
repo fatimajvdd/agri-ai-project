@@ -1,9 +1,0 @@
-Current experiment outputs in `evaluation_results/` and charts in `charts/` were regenerated on 29 November 2026 using the current code.
-
-Main planner benchmark: 216 scenarios, 127 complete held-out scenarios, 0 skipped; default historical-yield-stability weight 0.15; CSP best-of-80 baseline.
-
-GA sensitivity benchmark: 12 spaced scenarios × 3 random seeds × stability weights 0.0, 0.15 and 0.30 (36 runs per weight; 108 total).
-
-The optional profit objective is excluded from benchmarks because the project does not contain verified historical crop prices and costs. Interactive profit results depend on farmer-entered assumptions.
-
-After any future code or dataset changes, rerun from the project root: `python -m evaluation.experiments`.

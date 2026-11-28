@@ -156,28 +156,6 @@ class AllocationCSP:
             del assign[var]
         return None
 
-    def random_feasible(self, rng=None, max_attempts=50):
-        """Generate a random feasible vector using CSP repair, then validate it.
-
-        Backtracking remains the fallback when random repair cannot satisfy a
-        particular combination of bounds or crop-count constraints.
-        """
-        rng = rng or random.Random(0)
-        for _ in range(max_attempts):
-            raw = []
-            for crop in self.p.crops:
-                lo, hi = self.p.bounds(crop)
-                if hi < lo:
-                    raw = []
-                    break
-                raw.append(rng.randint(lo, hi))
-            if not raw:
-                continue
-            candidate = self.p.repair(raw, rng)
-            if self.satisfies(candidate):
-                return dict(zip(self.p.crops, candidate))
-        return self.solve(rng=rng, randomise=True)
-
     def is_feasible(self):
         return self.solve(randomise=False) is not None
 

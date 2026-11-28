@@ -85,7 +85,7 @@ def soil_district_year(soil: pd.DataFrame) -> pd.DataFrame:
 
 
 # ----------------------------------------------------------------- knowledge base
-_BELT_RE = re.compile(r"^\s*([A-Za-z][A-Za-z ]*?)\s+(?:belt|areas)\b", re.I)
+_BELT_RE = re.compile(r"^\s*([A-Za-z][A-Za-z ]*?)\s+(?:belt|areas)\s*:", re.I)
 
 
 def parse_region(text, districts):

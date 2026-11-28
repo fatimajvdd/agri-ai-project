@@ -36,22 +36,10 @@ CATEGORY_WORDS = {
     "soil": "Soil Problem", "management": "Management", "disorder": "Physiological Disorder",
 }
 # Questions the KB cannot answer (we refuse instead of inventing): doses, prices, weather, finance
-# Refuse only clearly unsupported request types. "per acre" alone is not enough:
-# e.g. a farmer may ask about damage or spacing per acre, which can be in the KB.
 UNSUPPORTED_INTENT = re.compile(
-    r"\b(dosage|dose|urea|fertilizer|fertiliser)\b.{0,35}\b(per acre|per hectare|per kanal|quantity|how much)\b|"
-    r"\b(price|market rate|forecast|weather|rain tomorrow|loan|subsidy|insurance|tractor|joke)\b", re.I)
-MIN_TOTAL_IDF, MIN_STRONG_IDF = 1.0, 2.5
-INTENT_TERMS = {"prevent", "prevention", "treat", "treatment", "control", "manage", "management", "recommend", "advice", "action"}
-SYNONYMS = {
-    "worm": {"larva", "caterpillar", "borer"}, "worms": {"larva", "caterpillar", "borer"},
-    "bug": {"insect", "pest"}, "bugs": {"insect", "pest"}, "rot": {"rot", "decay"},
-    "yellow": {"yellow", "chlorosis", "yellowing"}, "short": {"stunted", "dwarf"},
-    "small": {"stunted", "poor", "reduced"}, "dry": {"wilt", "wither", "dry"},
-    "spots": {"spot", "lesion", "blotch"}, "eating": {"feed", "damage", "chew"},
-    "prevent": {"prevention", "control", "management"}, "stop": {"control", "management"},
-    "treat": {"treatment", "control", "management"}, "fix": {"management", "control"},
-}
+    r"\b(dosage|dose|how much|kg per|per acre|per hectare|per kanal|quantity of|price|market rate|rate of|"
+    r"forecast|weather|rain tomorrow|profit|loan|subsidy|insurance|tractor|joke)\b", re.I)
+MIN_TOTAL_IDF, MIN_STRONG_IDF = 2.0, 3.0      # evidence thresholds (set a priori, see docs)
 
 
 def stem(tok: str) -> str:
@@ -109,15 +97,7 @@ class KnowledgeRuleBase:
 
     # ------------------------------------------------------------------ compile
     def _row_keywords(self, r):
-        # Index all farmer-useful KB fields, not just Symptoms and Possible_Cause.
-        fields = (r.Symptoms, r.Possible_Cause, r.Relevant_Conditions,
-                  r.Recommended_Action, r.Prevention, r.Growth_Stage,
-                  r.Applicable_District_Region, r.Category)
-        words = set(tokens(" ".join(str(v) for v in fields), self.crop_tokens))
-        expanded = set(words)
-        for word in words:
-            expanded.update(SYNONYMS.get(word, ()))
-        return sorted(expanded)
+        return sorted(set(tokens(f"{r.Symptoms} {r.Possible_Cause}", self.crop_tokens)))
 
     def _compile(self):
         df_count = {}
@@ -136,7 +116,6 @@ class KnowledgeRuleBase:
             for k in self.keywords[i]:
                 add(Rule(f"R2.{i}.{k}", (f"CROP_OK:{i}", f"SYM:{k}"), f"HIT:{i}", "symptom", i, k))
             add(Rule(f"R3.{i}", (f"CROP_OK:{i}", f"CAT:{r.Category}", "MODE:BROWSE"), f"HIT:{i}", "browse", i))
-            add(Rule(f"R3any.{i}", (f"CROP_OK:{i}", "CAT:ANY", "MODE:BROWSE"), f"HIT:{i}", "browse", i))
             add(Rule(f"R4cat.{i}a", (f"CAT:{r.Category}",), f"CAT_OK:{i}", "filter", i))
             add(Rule(f"R4cat.{i}b", ("CAT:ANY",), f"CAT_OK:{i}", "filter", i))
             stage_tokens = {t for t in tokens(r.Growth_Stage) if t not in ("whole", "season", "year")}
@@ -154,17 +133,13 @@ class KnowledgeRuleBase:
             for d in r.Region_Districts:
                 add(Rule(f"R6.{i}.{d}", (f"DIST:{d}",), f"REGION_MATCH:{i}", "region", i, d))
         self.stage_options = sorted(stage_vocab)
-        # Environmental rules cite only KB entries whose conditions match the supplied facts.
+        # environmental rules (facts come from File 2): they cite KB entries about soil problems
         for i, r in self.rows.items():
             cause = r.Possible_Cause.lower()
-            conditions = r.Relevant_Conditions.lower()
             if r.Crop == "All crops" and "sodicity" in cause:
                 add(Rule(f"R7.{i}", ("ENV:HIGH_PH",), f"ENVHIT:{i}", "environment", i))
             if r.Crop == "All crops" and "sandy" in cause:
                 add(Rule(f"R7.{i}", ("ENV:SANDY_SOIL",), f"ENVHIT:{i}", "environment", i))
-            if r.Crop == "Rice" and r.Category == "Management" and any(
-                    term in conditions for term in ("declining groundwater", "canal water shortage")):
-                add(Rule(f"R8.{i}", ("ENV:LOW_WATER",), f"ENVHIT:{i}", "environment", i))
 
     # ------------------------------------------------------------------ inference
     def forward_chain(self, facts):
@@ -197,11 +172,7 @@ class KnowledgeRuleBase:
         text = f"{question} {symptoms}"
         crops = [crop] if crop else self.detect_crops(text)
         cats = list(categories) or self.detect_categories(text)
-        raw_sym = set(tokens(text, self.crop_tokens | set(CATEGORY_WORDS))) - INTENT_TERMS
-        sym_set = set(raw_sym)
-        for word in raw_sym:
-            sym_set.update(SYNONYMS.get(word, ()))
-        sym = sorted(sym_set)
+        sym = sorted(set(tokens(text, self.crop_tokens | set(CATEGORY_WORDS))))
         facts = {f"CROP:{c}" for c in crops}
         facts |= {f"CAT:{c}" for c in cats} or {"CAT:ANY"}
         facts.add(f"STAGE:{stem(stage.lower())}" if stage else "STAGE:ANY")
@@ -209,8 +180,8 @@ class KnowledgeRuleBase:
         if sym:
             if not crops:
                 facts.add("CROP:ANY")                 # symptom-only question: search all crops
-        elif cats or crops:
-            facts.add("MODE:BROWSE")                  # general crop/category question: browse matching KB entries
+        elif cats:
+            facts.add("MODE:BROWSE")                  # category browsing for a crop / all-crop entries
         if district:
             facts.add(f"DIST:{district}")
         for k, v in (env or {}).items():
@@ -256,7 +227,7 @@ class KnowledgeRuleBase:
                 "symptoms": row.Symptoms, "cause": row.Possible_Cause, "conditions": row.Relevant_Conditions,
                 "action": row.Recommended_Action, "prevention": row.Prevention, "source": row.Source,
                 "region": row.Applicable_District_Region, "score": round(score, 2), "matched_words": matched,
-                "mode": "knowledge-base browse" if browse else "knowledge-base text match",
+                "mode": "category browse" if browse else "symptom match",
                 "region_note": ("" if not district or region_ok else
                                 f"Note: this KB entry is listed mainly for other districts ({row.Applicable_District_Region}), not {district}."),
                 "trace": [str(r) for r in by_row[i] if r.kind in ("crop", "symptom", "browse", "cause", "output")
@@ -267,8 +238,7 @@ class KnowledgeRuleBase:
         for i in sorted(by_row):                                   # environmental (File 2) rules
             if f"ENVHIT:{i}" in known:
                 row = self.rows[i]
-                base["env_notes"].append({"kb_id": i, "crop": row.Crop, "category": row.Category,
-                                          "cause": row.Possible_Cause, "action": row.Recommended_Action,
+                base["env_notes"].append({"kb_id": i, "cause": row.Possible_Cause, "action": row.Recommended_Action,
                                           "source": row.Source, "rule": next(str(r) for r in by_row[i] if r.kind == "environment")})
         if base["matches"]:
             base["supported"] = True
@@ -278,6 +248,5 @@ class KnowledgeRuleBase:
             if parsed["crops"] and not any(c in self.kb_crops for c in parsed["crops"]):
                 kb_note = f" The knowledge base has no entries specific to {', '.join(parsed['crops'])}."
             base["message"] = ("The available knowledge base does not contain enough information to answer this "
-                               "question reliably. Try adding the crop, observed symptom, growth stage or district, "
-                               "or rephrasing the question using a crop/problem term." + kb_note)
+                               "question reliably." + kb_note)
         return base

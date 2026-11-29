@@ -1,0 +1,71 @@
+type,q,top1,top3,complete,returned,expected,ok,msg
+cause,What causes yellowing in wheat leaves?,True,True,True,"[0, 1, 10, 12]","[0, 10, 12]",,
+cause,Why are my wheat leaves turning yellow?,False,True,True,"[1, 10, 0, 12]","[0, 10, 12]",,
+cause,What is the reason for white empty panicles in rice?,True,True,True,"[21, 23, 25]",[21],,
+cause,Why do cotton flowers and bolls fall off?,True,True,True,"[35, 30, 37, 31]","[31, 35, 37]",,
+cause,What causes fruit drop in kinno?,True,True,True,"[60, 56, 57]",[60],,
+cause,Why do potato leaves turn black after cold nights?,True,True,True,[54],[54],,
+prevention,How can I prevent rust in wheat?,True,True,True,[0],"[0, 1, 2]",,
+prevention,How to prevent late blight in potato?,True,True,True,"[51, 52]",[51],,
+prevention,Prevention of pink bollworm in cotton,True,True,True,"[30, 31]",[30],,
+prevention,How do I avoid termite damage in wheat?,True,True,True,[7],[7],,
+prevention,How can farmers prevent whitefly in cotton?,True,True,True,[29],"[28, 29]",,
+treatment,What should I do about stem borer in rice?,True,True,True,[21],[21],,
+treatment,How to control aphids in wheat?,True,True,True,[6],[6],,
+treatment,What is the treatment for powdery mildew in mango?,True,True,True,[63],[63],,
+treatment,How to manage fall armyworm in maize?,True,True,True,[45],[45],,
+info,What are the relevant agricultural practices for rice?,True,True,True,"[26, 27, 121, 122]","[26, 27]",,
+info,What precautions should farmers take during wheat cultivation?,True,True,True,"[16, 121, 122]","[13, 15, 16]",,
+info,Tell me about cotton crop management,True,True,True,"[38, 121, 122]","[34, 35, 38]",,
+info,What should farmers consider before selecting fertilizer for wheat?,True,True,True,"[10, 11, 12, 120]","[10, 11, 12]",,
+info,What are common pest problems in maize?,True,True,True,"[45, 46, 123]","[45, 46]",,
+farmer,worms eating my maize leaves,True,True,True,"[45, 47, 46, 123]","[45, 46]",,
+farmer,my tomatoes have rotten bottoms,True,True,True,[78],[78],,
+farmer,wheat plants are very short and thin,False,True,True,"[16, 10, 12]","[10, 11, 12]",,
+farmer,my rice crop is drying in patches,True,True,True,"[23, 21, 24, 17]",[23],,
+farmer,leaves of my cotton are curling and sticky,True,True,True,"[28, 29, 32]","[28, 32]",,
+farmer,small insects sticking on my wheat ears,True,True,True,"[6, 14, 3]",[6],,
+farmer,the cane is red inside and smells sour,True,True,True,"[39, 4]",[39],,
+spelling,yelow stripes on wheat leafs,True,True,True,"[0, 1, 10]",[0],,
+spelling,powderry white coating on mango flowrs,True,True,True,[63],[63],,
+spelling,pink worms inside cotton bols,True,True,True,[30],[30],,
+spelling,catterpillars on tobbaco,True,True,True,[95],[95],,
+nokeyword,my gram plants are drying suddenly and the stem looks brown inside,True,True,True,"[70, 69]",[70],,
+nokeyword,grains are replaced by black dust in barley,True,True,True,[93],[93],,
+nokeyword,tomato fruits have small holes and worms inside,True,True,True,[79],[79],,
+context,wheat wilting and small ears,True,True,True,"[14, 6, 3]",[14],,
+context,my field has white crust on the soil,True,True,True,"[115, 38, 23, 119]",[115],,
+context,water stands on the surface of hard dark soil,True,True,True,"[116, 115]",[116],,
+ambiguous,my crop is not doing well,,,,[],,True,Please tell me which crop it is and describe the problem (for example: 'wheat leaves have 
+ambiguous,leaves are yellow,,,,"[76, 10, 105, 0]",,True,"5 knowledge-base result(s), confidence: Partial."
+ambiguous,what disease is this,,,,[],,True,Please tell me which crop it is and describe the problem (for example: 'wheat leaves have 
+unsupported,What is the price of wheat today?,,,,[],,True,"This question is about prices, weather, finance or equipment, which the knowledge base doe"
+unsupported,Will it rain tomorrow in Multan?,,,,[],,True,"This question is about prices, weather, finance or equipment, which the knowledge base doe"
+unsupported,Which tractor should I buy?,,,,[],,True,"This question is about prices, weather, finance or equipment, which the knowledge base doe"
+unsupported,How to grow bananas?,,,,[],,True,"The knowledge base has no entries specific to Banana, so it does not contain enough inform"
+unsupported,Apple tree leaves have brown spots,,,,[],,True,"The knowledge base has no entries specific to Apple, so it does not contain enough informa"
+dose,How much DAP per acre for wheat?,,,,[11],,True,"1 knowledge-base result(s), confidence: Strong."
+farmer,my wheat has dark red lines on the stems and sheaths,True,True,True,[2],[2],,
+farmer,rice seedlings are tall and weak and then they die,True,True,True,"[20, 26]",[20],,
+farmer,maggots in ripening ber fruit,True,True,True,"[114, 66, 101, 108]",[114],,
+prevention,How to avoid frost damage to potato crop?,True,True,True,[54],[54],,
+treatment,What can be done about gram pod borer?,True,True,True,"[71, 69, 72]",[71],,
+info,What are the common diseases of mango?,True,True,True,"[62, 63, 64, 65]","[62, 63, 64, 65]",,
+farmer,cotton plants have small insects that suck and leaves curl up,False,True,True,"[29, 28, 32]","[28, 32, 33]",,
+farmer,onion leaves have silver streaks and tips dry,True,True,True,[74],[74],,
+farmer,brinjal shoots are wilting and fruits have holes,True,True,True,[98],[98],,
+spelling,wheet leaf rust pustules,True,True,True,"[1, 0, 2, 85]","[0, 1, 2]",,
+spelling,fruit flys in guava,True,True,True,[108],[108],,
+cause,why does my sugarcane have dead hearts,True,True,True,[41],[41],,
+prevention,how can I stop smut in barley,True,True,True,"[93, 122]",[93],,
+treatment,what to do when late blight appears on tomato,True,True,True,[77],[77],,
+context,onion bolting and poor storage,True,True,True,[75],[75],,
+nokeyword,leaves with purple centre and yellow edges on onion,True,True,True,[73],[73],,
+nokeyword,sudden death of animals after eating young sorghum,True,True,True,"[90, 62]",[90],,
+info,What is the best practice for rice nursery?,True,True,True,"[26, 20]",[26],,
+ambiguous,plants are dying,,,,"[107, 70, 106, 21]",,True,"5 knowledge-base result(s), confidence: Partial."
+ambiguous,my plants have spots,,,,"[19, 94, 24, 52]",,True,"5 knowledge-base result(s), confidence: Partial."
+unsupported,What is the best time to sell cotton?,,,,[],,True,"This question is about prices, weather, finance or equipment, which the knowledge base doe"
+unsupported,How do I apply for a crop loan?,,,,[],,True,"This question is about prices, weather, finance or equipment, which the knowledge base doe"
+unsupported,Tell me about growing dragon fruit,,,,"[66, 101, 114, 64]",,False,"5 knowledge-base result(s), confidence: Partial."
+dose,how many kg of urea should I give my maize,,,,[49],,True,"1 knowledge-base result(s), confidence: Strong."

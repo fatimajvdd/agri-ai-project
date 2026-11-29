@@ -1,0 +1,188 @@
+{
+  "tests_all": {
+    "GA (alpha=0.5) vs Equal split": {
+      "n": 216,
+      "mean_diff_t": 914.8982129251125,
+      "wins_pct": 100.0,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 3.427297285516997e-37
+    },
+    "GA (alpha=0.5) vs Historical-share": {
+      "n": 216,
+      "mean_diff_t": 1250.5146717099303,
+      "wins_pct": 99.07407407407408,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 3.674668598408383e-37
+    },
+    "GA (alpha=0.5) vs CSP best-of-N": {
+      "n": 216,
+      "mean_diff_t": 33.62681831277335,
+      "wins_pct": 75.92592592592592,
+      "ties_pct": 6.481481481481481,
+      "wilcoxon_p": 1.8774649193839436e-20
+    },
+    "GA (production only, alpha=1) vs Equal split": {
+      "n": 216,
+      "mean_diff_t": 936.0923265109262,
+      "wins_pct": 100.0,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 3.427297285516997e-37
+    },
+    "GA (production only, alpha=1) vs Historical-share": {
+      "n": 216,
+      "mean_diff_t": 1271.708785295744,
+      "wins_pct": 99.53703703703704,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 3.623814170666828e-37
+    },
+    "GA (production only, alpha=1) vs CSP best-of-N": {
+      "n": 216,
+      "mean_diff_t": 54.82093189858723,
+      "wins_pct": 87.96296296296296,
+      "ties_pct": 5.092592592592593,
+      "wilcoxon_p": 3.254636939189482e-29
+    }
+  },
+  "tests_complete_case": {
+    "GA (alpha=0.5) vs Equal split": {
+      "n": 127,
+      "mean_diff_t": 974.028809661992,
+      "wins_pct": 100.0,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 1.3894515759554441e-22
+    },
+    "GA (alpha=0.5) vs Historical-share": {
+      "n": 127,
+      "mean_diff_t": 1417.8224136944693,
+      "wins_pct": 99.21259842519686,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 1.4228712422168157e-22
+    },
+    "GA (alpha=0.5) vs CSP best-of-N": {
+      "n": 127,
+      "mean_diff_t": 40.08681242444526,
+      "wins_pct": 71.65354330708661,
+      "ties_pct": 9.448818897637794,
+      "wilcoxon_p": 1.499193647527369e-12
+    },
+    "GA (production only, alpha=1) vs Equal split": {
+      "n": 127,
+      "mean_diff_t": 994.7373939764403,
+      "wins_pct": 100.0,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 1.3894515759554441e-22
+    },
+    "GA (production only, alpha=1) vs Historical-share": {
+      "n": 127,
+      "mean_diff_t": 1438.5309980089178,
+      "wins_pct": 100.0,
+      "ties_pct": 0.0,
+      "wilcoxon_p": 1.3894515759554441e-22
+    },
+    "GA (production only, alpha=1) vs CSP best-of-N": {
+      "n": 127,
+      "mean_diff_t": 60.79539673889358,
+      "wins_pct": 84.25196850393701,
+      "ties_pct": 7.086614173228346,
+      "wilcoxon_p": 2.0551917653346606e-16
+    }
+  },
+  "by_year": {
+    "2022": {
+      "Equal split": 91.32765161065224,
+      "Historical-share": 243.64816906902763,
+      "CSP best-of-N": 1.9356885364289853
+    },
+    "2023": {
+      "Equal split": 93.99916000608219,
+      "Historical-share": 251.9239272234656,
+      "CSP best-of-N": 2.2757193184123534
+    },
+    "2024": {
+      "Equal split": 93.9601711607621,
+      "Historical-share": 292.46614897689875,
+      "CSP best-of-N": 1.6693686439706341
+    }
+  },
+  "extra": {
+    "n_scenarios": 216,
+    "scenarios_skipped": 0,
+    "scenarios_with_imputation": 89,
+    "crop_slots_imputed": 120,
+    "crop_slots_total": 864,
+    "ga_mean_runtime_s": 0.05481546587036998,
+    "ga_max_runtime_s": 0.10130936199999496,
+    "ga_mean_generations": 36.59722222222222,
+    "raw_baseline_constraint_satisfaction_pct": {
+      "Equal split (raw)": 100.0,
+      "Historical-share (raw)": 15.277777777777779
+    }
+  },
+  "sensitivity": {
+    "alpha": [
+      {
+        "alpha": 0.0,
+        "mean_heldout_production_t": 906.0000316201006,
+        "mean_performance_index": 1.1266049976530528,
+        "n": 72
+      },
+      {
+        "alpha": 0.25,
+        "mean_heldout_production_t": 1586.5712129593342,
+        "mean_performance_index": 1.0842320252949509,
+        "n": 72
+      },
+      {
+        "alpha": 0.5,
+        "mean_heldout_production_t": 1854.1111096135553,
+        "mean_performance_index": 1.0278880036852058,
+        "n": 72
+      },
+      {
+        "alpha": 0.75,
+        "mean_heldout_production_t": 1877.3138251266262,
+        "mean_performance_index": 1.0214205073408906,
+        "n": 72
+      },
+      {
+        "alpha": 1.0,
+        "mean_heldout_production_t": 1879.0967655359102,
+        "mean_performance_index": 1.0134570931355127,
+        "n": 72
+      }
+    ],
+    "lambda": [
+      {
+        "lambda": 0.0,
+        "mean_heldout_production_t": 1854.1111096135553,
+        "land_in_nonsupported_crops_pct": 23.541666666666668,
+        "n": 72
+      },
+      {
+        "lambda": 0.1,
+        "mean_heldout_production_t": 1854.1111096135553,
+        "land_in_nonsupported_crops_pct": 23.541666666666668,
+        "n": 72
+      },
+      {
+        "lambda": 0.2,
+        "mean_heldout_production_t": 1851.4012585471291,
+        "land_in_nonsupported_crops_pct": 22.430555555555557,
+        "n": 72
+      },
+      {
+        "lambda": 0.4,
+        "mean_heldout_production_t": 1844.9333214194453,
+        "land_in_nonsupported_crops_pct": 22.01388888888889,
+        "n": 72
+      }
+    ],
+    "stability": {
+      "n_scenarios": 24,
+      "seeds": 10,
+      "mean_fitness_cv": 6.51687006720424e-17,
+      "mean_max_allocation_sd_ha": 0.0,
+      "identical_solution_all_seeds_pct": 100.0
+    }
+  }
+}

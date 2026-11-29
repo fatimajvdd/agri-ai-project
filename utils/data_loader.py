@@ -28,6 +28,7 @@ def load_all(data_dir=None) -> dict:
     return {
         "table": table,                                   # district x year x crop
         "soil": pp.soil_district_year(soil_clean),        # district x year
+        "soil_detail": soil_clean,                        # tehsil x year (for variation / observation counts)
         "kb": kb,
         "belts": pp.kb_crop_belts(kb, set(table["Crop"])),
         "districts": districts,

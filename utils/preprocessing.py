@@ -85,7 +85,7 @@ def soil_district_year(soil: pd.DataFrame) -> pd.DataFrame:
 
 
 # ----------------------------------------------------------------- knowledge base
-_BELT_RE = re.compile(r"^\s*([A-Za-z][A-Za-z ]*?)\s+(?:belt|areas)\s*:", re.I)
+_BELT_RE = re.compile(r"^\s*([A-Za-z][A-Za-z ]*?)\s+(?:belt|areas)\b[^:]*:", re.I)   # also matches "Wheat areas, mainly northern & central Punjab: ..."
 
 
 def parse_region(text, districts):
@@ -130,6 +130,9 @@ def kb_crop_belts(kb: pd.DataFrame, known_crops=None) -> dict:
         if known_crops is not None and r["Belt_Crop"] not in known_crops and r["Belt_Crop"] != "Citrus":
             continue
         belts.setdefault(r["Belt_Crop"], set()).update(r["Region_Districts"])
+    for _, r in kb[kb["Region_Kind"] == "main"].iterrows():          # "Main growing districts (by area ...)" lists of a crop's own rows
+        if r["Crop"] != "All crops":
+            belts.setdefault(r["Crop"], set()).update(r["Region_Districts"])
     if "Citrus" in belts:                       # citrus belt applies to the citrus crops of File 1
         for c in ("Kinno", "Lemon", "Musambi", "Orange", "Sweet Lime", "Grape Fruit"):
             belts.setdefault(c, set()).update(belts["Citrus"])

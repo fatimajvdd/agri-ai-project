@@ -1,0 +1,8 @@
+,mean_est_production_t,mean_heldout_production_t,mean_performance_index,mean_fitness_a05,land_in_nonsupported_crops_pct,heldout_vs_equal_pct,heldout_vs_histshare_pct,heldout_vs_cspbest_pct,feasible_pct
+Equal split,821.8724,972.4541,0.9821,0.5867,23.8426,0.0,84.2424,-45.5116,100.0
+Historical-share,553.1568,636.8376,0.9439,0.5268,22.6667,-27.2966,0.0,-59.8624,100.0
+CSP best-of-N,1612.2355,1853.7255,1.0152,0.7579,26.0463,89.5666,256.3952,0.0,100.0
+GA (alpha=0.5),1642.8237,1887.3523,1.0254,0.7687,26.088,93.0957,262.6794,1.9603,100.0
+"GA (alpha=0.5, soft penalty)",1642.8303,1887.3575,1.0253,0.7686,25.9722,93.1096,262.69,1.9686,100.0
+"GA (production only, alpha=1)",1655.1443,1908.5464,1.0052,0.763,26.5509,94.893,265.8773,3.1115,100.0
+"GA (index only, alpha=0)",806.0691,921.0204,1.1184,0.6428,23.5185,-2.9972,72.2998,-47.0475,100.0

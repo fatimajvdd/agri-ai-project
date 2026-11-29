@@ -60,26 +60,27 @@ def historical_area_shares(table, district, crops, start, end) -> pd.Series:
     return shares / shares.sum() if shares.sum() > 0 else pd.Series(1.0 / len(crops), index=crops)
 
 
-def make_fitness(yields, index, step_ha, land_ha, alpha):
-    """Fitness of an allocation x (integer land units per crop), in [0, 1].
+def make_fitness(yields, index, step_ha, land_ha, alpha, penalties=None, lam=0.0):
+    """Fitness of an allocation x (integer land units per crop). Higher is better.
 
-        production  P(x) = sum_i  x_i * step * y_i                       [tonnes]
-        perf. index I(x) = sum_i (x_i*step / L) * (y_i / y_i^Punjab)     [dimensionless]
-        fitness     F(x) = alpha * P / P_max + (1 - alpha) * I / I_max
+        P(x) = sum x_i*step*y_i                       production (t)
+        I(x) = sum (x_i*step/L) * r_i                 yield-performance index (r_i = district yield / Punjab median yield)
+        S(x) = sum (x_i*step/L) * pen_i               SOFT penalty: land share weighted by each crop's suitability penalty (0..1)
+        F(x) = alpha*P/Pmax + (1-alpha)*I/Imax - lam*S(x)
 
-    P_max = L * max(y_i) and I_max = max(index_i) are upper bounds that make the two
-    terms comparable (tonnes of sugarcane vs tonnes of cotton are not otherwise comparable).
+    P_max = L*max(y) and I_max = max(r) scale the first two terms to [0,1]. With lam = 0 this is the original objective.
     """
-    y = list(yields)
-    idx = list(index)
+    y, idx = list(yields), list(index)
+    pen = list(penalties) if penalties is not None else [0.0] * len(y)
     p_max = land_ha * max(y) if max(y) > 0 else 1.0
     i_max = max(idx) if max(idx) > 0 else 1.0
 
     def estimate(x):
         prod = sum(xi * step_ha * yi for xi, yi in zip(x, y))
         perf = sum((xi * step_ha / land_ha) * ii for xi, ii in zip(x, idx))
-        return {"production_t": prod, "performance_index": perf,
-                "fitness": alpha * prod / p_max + (1 - alpha) * perf / i_max}
+        pnl = sum((xi * step_ha / land_ha) * pi for xi, pi in zip(x, pen))
+        return {"production_t": prod, "performance_index": perf, "penalty": pnl,
+                "fitness": alpha * prod / p_max + (1 - alpha) * perf / i_max - lam * pnl}
 
     def fitness(x):
         return estimate(x)["fitness"]

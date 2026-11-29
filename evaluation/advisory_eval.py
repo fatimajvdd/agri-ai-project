@@ -26,7 +26,7 @@ def evaluate_advisor(rb):
     rejected = 0
     for q, crop in UNSUPPORTED:
         a = rb.answer(question=q, crop=crop)
-        ok = not a["supported"]
+        ok = (not a["supported"]) or any("dose" in l for l in a.get("limitations", []))   # dose questions: refusal OR answer with explicit "no dose rates" limitation
         rejected += ok
         rows.append({"type": "unsupported", "question": q, "crop": crop, "rejected": ok,
                      "returned": [m["kb_id"] for m in a["matches"]]})

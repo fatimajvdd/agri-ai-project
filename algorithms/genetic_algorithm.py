@@ -12,6 +12,7 @@ ELITISM      best `elitism` individuals survive unchanged
 TERMINATION  max generations, or no improvement for `patience` generations
 """
 import random
+import statistics
 import time
 from dataclasses import dataclass
 import pandas as pd
@@ -96,7 +97,8 @@ class GeneticAlgorithm:
             pop = new
             fit = [self.f(x) for x in pop]
             evals += len(pop)
-            rows.append({"generation": gen, "best": max(fit), "mean": sum(fit) / len(fit), "worst": min(fit)})
+            div = sum(statistics.pstdev(col) for col in zip(*pop)) / (len(pop[0]) * max(self.p.total_units, 1))     # population diversity (0 = all identical)
+            rows.append({"generation": gen, "best": max(fit), "mean": sum(fit) / len(fit), "worst": min(fit), "diversity": div})
             if max(fit) > best_ever + 1e-9:
                 best_ever, stall = max(fit), 0
             else:

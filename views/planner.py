@@ -35,7 +35,7 @@ def show_plan(r):
     m[3].metric("Constraints", "All satisfied ✅" if ok else "Violated ❌")
 
     section("✅", "Recommended allocation")
-    show = r["table"][["Crop", "Allocation (ha)", "Share of land (%)", "Reference yield (t/ha)", "Est. production (t)", "Years of data"]]
+    show = r["table"][["Crop", "Allocation (ha)", "Share of land (%)", "Reference yield (t/ha)", "Est. production (t)", "Suitability", "Risk", "Years of data"]]
     st.dataframe(show.round(2), hide_index=True, use_container_width=True)
     zero = [c for c, a_ in zip(r["table"]["Crop"], r["table"]["Allocation (ha)"]) if a_ <= 1e-9]
     if zero:
@@ -58,6 +58,17 @@ def show_plan(r):
                f"{'satisfied' if raw['Equal split'] else 'violated'} the constraints and the historical-share split "
                f"{'satisfied' if raw['Historical-share'] else 'violated'} them.")
 
+    section("🧪", "Suitability and risk")
+    a_ = r["assessment"].copy(); a_["Reasons"] = a_["Reasons"].map(lambda x: " | ".join(x))
+    st.dataframe(a_[["Crop", "Suitability", "Risk", "Reasons"]], hide_index=True, use_container_width=True)
+    st.caption("Suitability compares the district's soil and climate with the Punjab districts that actually grow each crop (historical similarity, not proof). "
+               "Risk combines data coverage, yield variability, environment and knowledge-base rules. No agronomic thresholds are invented.")
+    with st.expander("Why was each crop given this land?", expanded=True):
+        for crop_, why in r["explanations"].items():
+            st.markdown(f"**{crop_}:** {why}")
+    with st.expander("Data limitations (what the system could not verify)"):
+        for x in r["data_limitations"]:
+            st.markdown(f"- {x}")
     with st.expander("Constraint validation (CSP)", expanded=True):
         v = pd.DataFrame(r["validation"]).rename(columns={"constraint": "Constraint", "passed": "Result", "detail": "Detail"})
         v["Result"] = v["Result"].map({True: "✅ satisfied", False: "❌ violated"})
@@ -72,7 +83,7 @@ def show_plan(r):
             f", blocked crops = 0. Backtracking with forward checking found feasible starting points ({r['csp_stats']['nodes']} nodes, "
             f"{r['csp_stats']['backtracks']} backtracks for the last search).\n"
             f"4. **Genetic Algorithm:** {len(ga.history)} generations, {ga.evaluations:,} fitness evaluations, {ga.runtime_s*1000:.0f} ms. "
-            f"Fitness = {s['alpha']:.2f} × normalised production + {1-s['alpha']:.2f} × normalised yield-performance index.\n"
+            f"Fitness = {s['alpha']:.2f} × normalised production + {1-s['alpha']:.2f} × normalised yield-performance index − {s['penalty_weight']:.2f} × soft suitability penalty.\n"
             f"5. **CSP validation** re-checked the final plan: {'all constraints satisfied' if ok else 'a constraint failed'}.")
     if r["advisories"]:
         with st.expander("Disease & pest guidance for the planned crops (from the knowledge base)"):
@@ -126,7 +137,11 @@ def render():
         rot = st.multiselect("Crop rotation restriction: do NOT plant these this season", crops,
                              help="e.g. a crop that was grown on this land last season. They are forced to 0 ha by the CSP.")
         mc = st.number_input("Maximum number of different crops (0 = no limit)", min_value=0, value=0, step=1)
-        strict = st.checkbox("Strict KB crop-belt mode: exclude crops whose knowledge-base belt does not list this district", value=False)
+        excl = st.checkbox("Hard-exclude crops rated 'Needs review' for suitability", value=False)
+        lam = st.slider("Soft penalty weight for less-suitable crops (0 = ignore suitability)", 0.0, 0.5, 0.1, 0.05)
+        prev = st.multiselect("Crops grown on this land last season (rotation reasoning)", crops)
+        ph_in = st.number_input("Soil pH of your field (0 = unknown)", min_value=0.0, max_value=14.0, value=0.0, step=0.1)
+        soil_in = st.selectbox("Soil class of your field (if known)", ["Unknown"] + sorted(data["soil"]["Soil_Type"].unique()))
         alpha = st.slider("Production weight in the fitness (rest = yield-performance index)", 0.0, 1.0, 0.5, 0.05)
         seed = st.number_input("Random seed (reproducible results)", min_value=0, value=0, step=1)
         g1, g2 = st.columns(2)
@@ -139,7 +154,8 @@ def render():
         with st.spinner("Running CSP and Genetic Algorithm..."):
             st.session_state["plan"] = plan_crops(
                 data, rb, district, season, land_ha, crops, mins, maxs, start, end, rotation_blocked=rot, utilisation=util / 100,
-                alpha=alpha, max_crops=int(mc) or None, strict_belt=strict, water_level=None if water == "Unknown" else water,
+                alpha=alpha, max_crops=int(mc) or None, exclude_review=excl, penalty_weight=lam, previous_crops=prev, water_level=None if water == "Unknown" else water,
+                soil_overrides={"soil_ph": ph_in or None, "soil_type": None if soil_in == "Unknown" else soil_in},
                 seed=int(seed), ga_params={"pop_size": int(pop), "generations": int(gens)})
         if st.session_state["plan"].get("ok"):
             st.toast("Plan ready - all constraints satisfied", icon="✅")
